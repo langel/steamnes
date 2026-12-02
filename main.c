@@ -5,6 +5,7 @@
 
 int frame_counter;
 
+#include "./lib/core.c"
 #include "./fcl/core.c"
 #include "./nes/core.c"
 #include "./emu/core.c"
@@ -17,6 +18,9 @@ void core_init() {
 	window_ontop_set_true(window);
 	dpipe_init("main.c");
 	fvc_init(SCREEN_W, SCREEN_H);
+
+	char_load_font(fvc_renderer, emu_font);
+	char_set_color(&(SDL_Color) { 255, 255, 255, 255 });
 	//font_init();
 	//grafx_init();
 	//map_grafx_init();
@@ -24,38 +28,32 @@ void core_init() {
 	//printf("init\n");
 }
 
+
 int main(int argc, char* args[]) {
+
 	debug_output_target = all;
 	debug_level = 4;
 	debug_out(1, "SteamNES");
+
 	int error = rom_load("game_rom.nes");
-	//int error = rom_load("roms//Baseball (J).nes"); 
-	//int error = rom_load("roms//Burger Time (J).nes"); // gray
-	//int error = rom_load("roms//Dig Dug II (J) [!].nes"); // tiles
-	//int error = rom_load("roms//Door Door (J).nes"); // barely anything
-	//int error = rom_load("roms//Elevator Action (J).nes"); 
-	//int error = rom_load("roms//F-1 Race (J).nes"); // tiles
-	//int error = rom_load("roms//Pac-Land (J) [a1].nes"); // mmc1
-	//int error = rom_load("roms//Spartan X (J).nes"); // tiles
-	//int error = rom_load("roms//Sqoon (J) [!].nes"); // gray
-	//int error = rom_load("roms//Super Mario Bros..nes"); // gray
-	//int error = rom_load("roms//Thexder (J) [!].nes");
-	//int error = rom_load("test_roms//01-implied.nes"); // crashes
-	//int error = rom_load("test_roms//02-immediate.nes"); // illegal opcode 0xeb
-	//int error = rom_load("test_roms//03-zero_page.nes"); // illegal opcoce 0x07
-	//int error = rom_load("test_roms//official_only.nes"); // mapper 1
-	//int error = rom_load("test_roms//AccuracyCoin.nes");
 	if (error) {
 		debug_out(0, "failed to load or identify rom file");
 		return 0;
 	}
+
 	core_init();
 	mbu_init();
 	mbu_start();
 	frame_set_fps(60);
+
 	while (fcl_running && nes_running) {
 		SDL_SetRenderTarget(fvc_renderer, fvc_texture);
+		// process frame
 		mbu_frame();
+		// output frame
+		emu_frame();
+
+		dpipe_update();
 		frame_counter++;
 		frame_wait_next();
 		//debug_out(3, "%x %x", cpu_addr[0x400a], cpu_addr[0x400b] & 0x7);
@@ -67,7 +65,6 @@ int main(int argc, char* args[]) {
 		while (SDL_PollEvent(&event)) {
 			fcl_pollevent(event);
 			if (event.type == SDL_DROPFILE) {
-				debug_out(0, "attempting to load %s", event.drop.file);
 				error = rom_load(event.drop.file);
 				if (error) {
 					debug_out(0, "failed to load or identify rom file");

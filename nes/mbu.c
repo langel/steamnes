@@ -42,7 +42,6 @@ void mbu_frame() {
 			if (nes_nmi && (ppu_ctrl & 0x80)) {
 				// end of frame
 				cpu_nmi();
-				ppu_frame();
 				return;
 			}
 			else if (nes_irq) cpu_irq();
