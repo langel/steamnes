@@ -5,6 +5,7 @@ double audio_phase = 0.0;
 double audio_fade = 0.7;
 double audio_bend = 1.0;
 
+int audio_initialized = 0;
 
 void audio_spec_log(SDL_AudioSpec *as) {
 	debug_out(3,
@@ -28,6 +29,7 @@ SDL_AudioSpec audio_actual;
 SDL_AudioDeviceID audio_device;
 
 void audio_init(int sample_rate, int channels, int buffer_sample_count, SDL_AudioFormat audio_format, void (*callback)()) {
+	if (audio_initialized) return;
 	audio_spec.freq = sample_rate;
 	audio_spec.format = audio_format;
 	audio_spec.channels = channels;
@@ -43,6 +45,7 @@ void audio_init(int sample_rate, int channels, int buffer_sample_count, SDL_Audi
 		audio_spec_log(&audio_actual);
 		SDL_PauseAudioDevice(audio_device, 0);
 	}
+	audio_initialized++;
 }
 
 

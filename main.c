@@ -61,6 +61,24 @@ int main(int argc, char* args[]) {
 		//debug_out(3, "%x %x", cpu_addr[0x400a], cpu_addr[0x400b] & 0x7);
 		fcl_update();
 		if (keys[SDL_SCANCODE_ESCAPE]) fcl_shutdown();
+
+		// xxx this should be elsewhere?
+		SDL_Event event;
+		while (SDL_PollEvent(&event)) {
+			fcl_pollevent(event);
+			if (event.type == SDL_DROPFILE) {
+				debug_out(0, "attempting to load %s", event.drop.file);
+				error = rom_load(event.drop.file);
+				if (error) {
+					debug_out(0, "failed to load or identify rom file");
+					return 0;
+				}
+				mbu_init();
+				mbu_start();
+			}
+			if (fcl_event.type == SDL_QUIT) fcl_shutdown();
+		}
+
 	} 
 	if (controller) SDL_GameControllerClose(controller);
 	fcl_quit();

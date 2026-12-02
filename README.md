@@ -11,7 +11,6 @@ Copy a rom file to `/steamnes/game_rom.nes`
 - extract FCL layer to fcl repo
 - abstract apu registers to voices and oscillators
 - finish apu
-- drag-n-drop rom loader
 - support for more mappers (anrom/cnrom/unrom)
 - ppu glitch options
 - audio channel visualizers
