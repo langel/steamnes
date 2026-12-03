@@ -73,6 +73,7 @@ int main(int argc, char* args[]) {
 				}
 				mbu_init();
 				mbu_start();
+				window_focus();
 			}
 			// alt+enter fullscreen
 			if (event.type == SDL_KEYDOWN) {

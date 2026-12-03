@@ -45,6 +45,8 @@ void window_state_save() {
 	if (window_is_fullscreen) return;
 	SDL_Rect rect;
 	SDL_GetWindowPosition(window, &rect.x, &rect.y);
+	mouse.window_x = rect.x;
+	mouse.window_y = rect.y;
 	// XXX struggling to remember window size
 	SDL_GetRendererOutputSize(SDL_GetRenderer(window), &rect.w, &rect.h);
 //	SDL_GetWindowSize(window, &rect.w, &rect.h);

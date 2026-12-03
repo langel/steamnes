@@ -11,6 +11,8 @@ typedef struct {
 	int button_x2;
 	int wheel_x;
 	int wheel_y;
+	int window_x;
+	int window_y;
 } mouse_struct;
 
 mouse_struct mouse;
@@ -30,8 +32,8 @@ void mouse_update() {
 	int prev_x = mouse.x;
 	int prev_y = mouse.y;
 	uint32_t buttons = SDL_GetGlobalMouseState(&mouse.x, &mouse.y);
-	mouse.x -= window_rect.x;
-	mouse.y -= window_rect.y;
+	mouse.x -= mouse.window_x;
+	mouse.y -= mouse.window_y;
 	mouse.rel_x = mouse.x - prev_x;
 	mouse.rel_y = mouse.y - prev_y;
 	if (buttons & SDL_BUTTON_LMASK) mouse.button_left++;
