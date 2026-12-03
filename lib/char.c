@@ -3,15 +3,12 @@
 
 SDL_Texture * char_rom_texture;
 
-SDL_Texture * texture_create_generic(SDL_Renderer * renderer, int w, int h) {
-        return SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
-}
 
 void char_load_font(SDL_Renderer * renderer, unsigned char * char_array) {
 	SDL_Texture * stashed_texture = SDL_GetRenderTarget(renderer);
 	SDL_DestroyTexture(char_rom_texture);
 	int data_length = 256 * 8;
-	char_rom_texture = texture_create_generic(renderer, data_length, 8);
+	char_rom_texture = sdl_texture_create(renderer, data_length, 8);
 	SDL_SetTextureBlendMode(char_rom_texture, SDL_BLENDMODE_BLEND);
 	SDL_SetRenderTarget(renderer, char_rom_texture);
 	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
@@ -29,8 +26,8 @@ void char_load_font(SDL_Renderer * renderer, unsigned char * char_array) {
 	SDL_SetRenderTarget(renderer, stashed_texture);
 }
 
-void char_set_color(SDL_Color * color) {
-	SDL_SetTextureColorMod(char_rom_texture, color->r, color->g, color->b);
+void char_set_color(uint32_t c) {
+	sdl_texture_mod(char_rom_texture, c);
 }
 
 void char_string_to_texture(SDL_Renderer * renderer, SDL_Texture * target, char * string) {

@@ -20,7 +20,8 @@ void core_init() {
 	fvc_init(SCREEN_W, SCREEN_H);
 
 	char_load_font(fvc_renderer, emu_font);
-	char_set_color(&(SDL_Color) { 255, 255, 255, 255 });
+	char_set_color(0xffffffff);
+	debug_out(1, "%d %8X", emu_yellow, emu_pal[emu_yellow]);
 	//font_init();
 	//grafx_init();
 	//map_grafx_init();

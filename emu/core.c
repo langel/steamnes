@@ -1,3 +1,4 @@
+#include "./pal.c"
 
 #include "./audio.c"
 #include "./gui.c"
