@@ -75,12 +75,6 @@ int main(int argc, char* args[]) {
 				mbu_start();
 				window_focus();
 			}
-			// alt+enter fullscreen
-			if (event.type == SDL_KEYDOWN) {
-				if (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT) && event.key.repeat == 0) {
-					window_fullscreen_toggle();
-				}
-			}
 			if (event.type == SDL_QUIT) fcl_shutdown();
 		}
 

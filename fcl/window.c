@@ -26,36 +26,34 @@ void window_state_load() {
 	char * path = str_new(256);
 	snprintf(path, 256+4, "%s%s", window_state_file, window_file_ext);
 	//printf("%s\n", path);
-	SDL_Rect rect;
 	struct stat buffer;
 	if (stat(path, &buffer) != 0) {
-		rect = (SDL_Rect) { 100, 100, 1024, 576 };
+		window_rect = (SDL_Rect) { 100, 100, 1024, 576 };
 	}
 	else {
 		FILE * fp = fopen(path, "rb");
-		fread(&rect, sizeof(struct SDL_Rect), 1, fp);
+		fread(&window_rect, sizeof(struct SDL_Rect), 1, fp);
 		fclose(fp);
 	}
 	window_debug();
-	SDL_SetWindowSize(window, rect.w, rect.h);
-	SDL_SetWindowPosition(window, rect.x, rect.y);
+	SDL_SetWindowSize(window, window_rect.w, window_rect.h);
+	SDL_SetWindowPosition(window, window_rect.x, window_rect.y);
 }
 
 void window_state_save() {
 	if (window_is_fullscreen) return;
-	SDL_Rect rect;
-	SDL_GetWindowPosition(window, &rect.x, &rect.y);
-	mouse.window_x = rect.x;
-	mouse.window_y = rect.y;
+	SDL_GetWindowPosition(window, &window_rect.x, &window_rect.y);
+	mouse.window_x = window_rect.x;
+	mouse.window_y = window_rect.y;
 	// XXX struggling to remember window size
-	SDL_GetRendererOutputSize(SDL_GetRenderer(window), &rect.w, &rect.h);
-//	SDL_GetWindowSize(window, &rect.w, &rect.h);
+	SDL_GetRendererOutputSize(SDL_GetRenderer(window), &window_rect.w, &window_rect.h);
+//	SDL_GetWindowSize(window, &window_rect.w, &window_rect.h);
 	window_debug();
 	char * path = str_new(256);
 	snprintf(path, 256+4, "%s%s", window_state_file, window_file_ext);
 	debug_out(3, "saving %s", path);
 	FILE * fp = fopen(path, "wb");
-	fwrite(&rect, sizeof(struct SDL_Rect), 1, fp);
+	fwrite(&window_rect, sizeof(struct SDL_Rect), 1, fp);
 	fclose(fp);
 }
 
@@ -117,18 +115,16 @@ void window_init(char * name) {
 }
 
 void window_event(SDL_Event event) {
+	// window position & size changes
 	if (event.type == SDL_WINDOWEVENT) {
-		if (event.window.event == SDL_WINDOWEVENT_MOVED) {
+		if (event.window.event == SDL_WINDOWEVENT_MOVED || event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
 			window_state_save();
-			// xxx do we need to even track this?
-			window_rect.x = event.window.data1;
-			window_rect.y = event.window.data2;
 		}
-		if (event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
-			window_state_save();
-			// xxx do we need to even track this?
-			window_rect.w = event.window.data1;
-			window_rect.h = event.window.data2;
+	}
+	// alt+enter fullscreen
+	if (event.type == SDL_KEYDOWN) {
+		if (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT) && event.key.repeat == 0) {
+			window_fullscreen_toggle();
 		}
 	}
 }
