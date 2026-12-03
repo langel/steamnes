@@ -64,6 +64,7 @@ int main(int argc, char* args[]) {
 		SDL_Event event;
 		while (SDL_PollEvent(&event)) {
 			fcl_pollevent(event);
+			// drag'n'drop file
 			if (event.type == SDL_DROPFILE) {
 				error = rom_load(event.drop.file);
 				if (error) {
@@ -73,7 +74,13 @@ int main(int argc, char* args[]) {
 				mbu_init();
 				mbu_start();
 			}
-			if (fcl_event.type == SDL_QUIT) fcl_shutdown();
+			// alt+enter fullscreen
+			if (event.type == SDL_KEYDOWN) {
+				if (event.key.keysym.sym == SDLK_RETURN && (event.key.keysym.mod & KMOD_ALT) && event.key.repeat == 0) {
+					window_fullscreen_toggle();
+				}
+			}
+			if (event.type == SDL_QUIT) fcl_shutdown();
 		}
 
 	} 

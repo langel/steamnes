@@ -1,9 +1,14 @@
 int window_has_focus = 0;
+int window_is_fullscreen = 0;
 
 SDL_Rect window_rect;
 SDL_Window * window;
 
 // XXX WINDOW STATE - need a FCL State handler
+void window_debug() {
+	debug_out(3, "window position: %d x %d", window_rect.x, window_rect.y);
+	debug_out(3, "window dimensions: %d x %d", window_rect.w, window_rect.h);
+}
 
 #define window_file_ext ".cfg"
 char window_state_file[256];
@@ -31,20 +36,19 @@ void window_state_load() {
 		fread(&rect, sizeof(struct SDL_Rect), 1, fp);
 		fclose(fp);
 	}
-	debug_out(3, "window position: %d x %d", rect.x, rect.y);
-	debug_out(3, "window dimensions: %d x %d", rect.w, rect.h);
+	window_debug();
 	SDL_SetWindowSize(window, rect.w, rect.h);
 	SDL_SetWindowPosition(window, rect.x, rect.y);
 }
 
 void window_state_save() {
+	if (window_is_fullscreen) return;
 	SDL_Rect rect;
 	SDL_GetWindowPosition(window, &rect.x, &rect.y);
 	// XXX struggling to remember window size
 	SDL_GetRendererOutputSize(SDL_GetRenderer(window), &rect.w, &rect.h);
 //	SDL_GetWindowSize(window, &rect.w, &rect.h);
-	debug_out(3, "window position: %d x %d", rect.x, rect.y);
-	debug_out(3, "window dimensions: %d x %d", rect.w, rect.h);
+	window_debug();
 	char * path = str_new(256);
 	snprintf(path, 256+4, "%s%s", window_state_file, window_file_ext);
 	debug_out(3, "saving %s", path);
@@ -55,6 +59,19 @@ void window_state_save() {
 
 
 // HELPERS
+
+
+void window_fullscreen_toggle() {
+	uint32_t flags = SDL_GetWindowFlags(window);
+	if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) {
+		SDL_SetWindowFullscreen(window, 0);
+		window_is_fullscreen = 0;
+	} 
+	else {
+		SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+		window_is_fullscreen = 1;
+	}
+}
 
 // from here : https://en.wikipedia.org/wiki/16:9_aspect_ratio#Common_resolutions
 uint16_t fcl_window_common_widths[16] = { 256, 426, 640, 848, 854, 960, 1024, 1280, 1366, 1600, 1920, 2560, 3200, 3840, 5120, 7680 };

@@ -15,7 +15,6 @@ Copy a rom file to `/steamnes/game_rom.nes`
 - ppu glitch options
 - audio channel visualizers
 - chr text notifs/debug messages (sdl2w?)
-- alt+enter fullscreen (sdl2w window)
 - spacebar mute
 - audio volume slider
 - settle on pixel aspect ratio
