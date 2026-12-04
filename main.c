@@ -70,15 +70,16 @@ int main(int argc, char* args[]) {
 			fcl_pollevent(event);
 			// drag'n'drop file
 			if (event.type == SDL_DROPFILE) {
-				alert_new((char *)basename(strdup(event.drop.file)));
+				alert_new(basename(strdup(event.drop.file)));
 				error = rom_load(event.drop.file);
 				if (error) {
 					debug_out(0, "failed to load or identify rom file");
-					return 0;
 				}
-				mbu_init();
-				mbu_start();
-				window_focus();
+				else {
+					mbu_init();
+					mbu_start();
+					window_focus();
+				}
 			}
 			if (event.type == SDL_QUIT) fcl_shutdown();
 		}

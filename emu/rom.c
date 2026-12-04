@@ -36,6 +36,7 @@ int rom_load(char* filename) {
 	FILE* rom = fopen(filename, "rb");
 	if (rom == NULL) {
 		debug_out(1, "failed to access %s", filename);
+		alert_new("failed to access %s", filename);
 		return 1;
 	}
 	rom_header = malloc(16);
@@ -52,6 +53,7 @@ int rom_load(char* filename) {
 	for (int i = 0; i < 4; i++) {
 		if (rom_header[i] != header_check[i]) {
 			debug_out(1, "failed to identify NES header");
+			alert_new("failed to identify NES header");
 			return 1;
 		}
 	}
@@ -122,7 +124,8 @@ int rom_load(char* filename) {
 			}
 			break;
 		default:
-			debug_out(0, "Mapper type unsupported!");
+			debug_out(0, "Mapper %i type unsupported!", rom_mapper);
+			alert_new("Mapper %i type unsupported!", rom_mapper);
 			fclose(rom);
 			free(rom_header);
 			return 1;

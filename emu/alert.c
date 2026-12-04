@@ -63,8 +63,15 @@ static void alert_compact_slots() {
 	}
 }
 
-void alert_new(const char *string) {
+void alert_new(char* string, ...) {
 	if (!string) return;
+
+	char formatted[512];
+	va_list args;
+	va_start(args, string);
+	vsnprintf(formatted, sizeof(formatted), string, args);
+	va_end(args);
+	string = formatted;
 
 	int len = (int)strlen(string);
 	if (len <= 0) return;
