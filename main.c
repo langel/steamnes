@@ -37,17 +37,18 @@ int main(int argc, char* args[]) {
 	debug_level = 4;
 	debug_out(1, "SteamNES");
 
+	core_init();
+	frame_set_fps(60);
+	
 	int error = rom_load("game_rom.nes");
-	//alert_new("game_rom.nes");
+	alert_new("game_rom.nes");
 	if (error) {
 		debug_out(0, "failed to load or identify rom file");
 		return 0;
 	}
 
-	core_init();
 	mbu_init();
 	mbu_start();
-	frame_set_fps(60);
 
 	while (fcl_running && nes_running) {
 		SDL_SetRenderTarget(fvc_renderer, fvc_texture);
@@ -69,6 +70,7 @@ int main(int argc, char* args[]) {
 			fcl_pollevent(event);
 			// drag'n'drop file
 			if (event.type == SDL_DROPFILE) {
+				alert_new((char *)basename(strdup(event.drop.file)));
 				error = rom_load(event.drop.file);
 				if (error) {
 					debug_out(0, "failed to load or identify rom file");

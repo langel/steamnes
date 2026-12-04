@@ -1,6 +1,9 @@
 
 
 void emu_frame() {
+	// clear screen
+	sdl_color_set_32(fvc_renderer, 0x07050aff);
+	SDL_RenderClear(fvc_renderer);
 	// nes emu main display
 	SDL_UpdateTexture(ppu_dot_texture, NULL, ppu_dot_data, 256 * 4);
 	SDL_RenderCopy(fvc_renderer, ppu_dot_texture, NULL, &(SDL_Rect) { 47, 0, 256, 240 });
@@ -13,5 +16,4 @@ void emu_frame() {
 	}
 	// alerts
 	alert_render(fvc_renderer);
-	SDL_RenderCopy(fvc_renderer, alert_texture, NULL, NULL);
 }
