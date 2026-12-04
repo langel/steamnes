@@ -9,6 +9,10 @@ void sdl_color_set_32(SDL_Renderer * renderer, uint32_t i) {
 	SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
 }
 
+void sdl_color_set_clear(SDL_Renderer * renderer) {
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+}
+
 SDL_Texture * sdl_texture_create(SDL_Renderer * renderer, int w, int h) {
         return SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
 }

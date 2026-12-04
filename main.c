@@ -18,6 +18,7 @@ void core_init() {
 	window_ontop_set_true(window);
 	dpipe_init("main.c");
 	fvc_init(SCREEN_W, SCREEN_H);
+	alert_init();
 
 	char_load_font(fvc_renderer, emu_font);
 	char_set_color(0xffffffff);
@@ -37,6 +38,7 @@ int main(int argc, char* args[]) {
 	debug_out(1, "SteamNES");
 
 	int error = rom_load("game_rom.nes");
+	//alert_new("game_rom.nes");
 	if (error) {
 		debug_out(0, "failed to load or identify rom file");
 		return 0;
